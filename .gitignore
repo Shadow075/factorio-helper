@@ -1,0 +1,24 @@
+# Dependencies & builds
+node_modules/
+dist/
+.build-cache/
+src-tauri/target/
+
+# Local SQLite database, backups & personal snapshots
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/backups/
+data/temp/
+
+# Personal local Factorio scans & extracted game assets
+# (Regenerated locally via `launch-fka.bat` or `npm run extract` — never deleted locally!)
+data/vanilla-seed.json
+data/installed-mods-seed.json
+data/mod-list-snapshot.json
+public/factorio-icons/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+{
+  "name": "fka-exporter",
+  "version": "1.0.0",
+  "title": "Factorio Knowledge Assistant Exporter",
+  "author": "Factorio Knowledge Assistant",
+  "description": "Exports the final resolved game prototypes (items, recipes, technologies, buildings, fluids, categories, active mods, and relationships) as JSON for Factorio Knowledge Assistant.",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.0.0"]
+}

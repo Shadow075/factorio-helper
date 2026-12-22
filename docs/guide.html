@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Factorio Knowledge Assistant — Руководство пользователя</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "Roboto", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    /* Cover */
+    .cover {
+      background: #0f131a;
+      color: #edf2f7;
+      padding: 46px 38px 40px 38px;
+      border-radius: 10px;
+      border-top: 6px solid #e59a24;
+      margin-bottom: 18px;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 258mm;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 8.5pt;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f5b951;
+      border: 1px solid rgba(229, 154, 36, 0.45);
+      background: rgba(229, 154, 36, 0.12);
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-bottom: 22px;
+    }
+
+    .cover h1 {
+      font-size: 30pt;
+      line-height: 1.12;
+      margin: 0 0 14px 0;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #94a3b8;
+      max-width: 520px;
+      margin: 0 0 28px 0;
+      line-height: 1.45;
+    }
+
+    .cover-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 24px 0;
+    }
+
+    .cover-stat {
+      background: #161d27;
+      border: 1px solid #263142;
+      border-top: 2px solid #e59a24;
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .cover-stat .val {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .cover-stat .lbl {
+      font-size: 8pt;
+      color: #8c9bb0;
+      margin-top: 2px;
+    }
+
+    .toc {
+      background: #141a23;
+      border: 1px solid #232c3a;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 14px;
+    }
+
+    .toc-title {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #e59a24;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 20px;
+      font-size: 9pt;
+      color: #cbd5e1;
+    }
+
+    .cover-footer {
+      border-top: 1px solid #232c3a;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 8pt;
+      color: #64748b;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 14.5pt;
+      color: #0f172a;
+      border-bottom: 2px solid #e59a24;
+      padding-bottom: 4px;
+      margin: 20px 0 10px 0;
+      page-break-after: avoid;
+    }
+
+    h2 .num {
+      display: inline-block;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 10pt;
+      background: #0f131a;
+      color: #f5b951;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    h3 {
+      font-size: 11pt;
+      color: #1e293b;
+      margin: 12px 0 5px 0;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 8px 0;
+    }
+
+    ul, ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 3px;
+    }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 8.6pt;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    pre {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 8.3pt;
+      background: #0f131a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border-left: 3px solid #e59a24;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      margin: 6px 0 10px 0;
+      page-break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8.7pt;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background: #0f131a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 5.5px 8px;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .callout {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #e59a24;
+      border-radius: 5px;
+      padding: 9px 12px;
+      margin: 8px 0 12px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+
+    .callout-info {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 4px solid #0284c7;
+      border-radius: 5px;
+      padding: 9px 12px;
+      margin: 8px 0 12px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 12px 0;
+      page-break-inside: avoid;
+    }
+
+    .box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+
+    .box h4 {
+      margin: 0 0 4px 0;
+      font-size: 9.8pt;
+      color: #0f172a;
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 7.8pt;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: #0f131a;
+      color: #34d399;
+      margin-right: 4px;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <section class="cover">
+    <div>
+      <div class="cover-badge">Offline Knowledge Base &amp; Analytics · Factorio 2.1+</div>
+      <h1>Factorio Knowledge Assistant</h1>
+      <p class="cover-subtitle">
+        Полное руководство пользователя: локальная база знаний SQLite FTS5, планировщик
+        производства, оптимизатор ресурсов, балансировщики энергии/нефти/урана,
+        генератор чертежей эффективности и оффлайн-библиотека.
+      </p>
+
+      <div class="cover-stats">
+        <div class="cover-stat">
+          <div class="val">17</div>
+          <div class="lbl">разделов интерфейса</div>
+        </div>
+        <div class="cover-stat">
+          <div class="val">652</div>
+          <div class="lbl">иконки (Vanilla + моды)</div>
+        </div>
+        <div class="cover-stat">
+          <div class="val">333</div>
+          <div class="lbl">оффлайн-чертежа</div>
+        </div>
+        <div class="cover-stat">
+          <div class="val">7 421</div>
+          <div class="lbl">связей в SQLite</div>
+        </div>
+      </div>
+
+      <div class="toc">
+        <div class="toc-title">Содержание</div>
+        <div class="toc-grid">
+          <div>1. Быстрый запуск в один клик</div>
+          <div>7. Настройка ресурсов (Optimizer)</div>
+          <div>2. Интерфейс и горячие клавиши</div>
+          <div>8. Энергосистема, нефть и уран</div>
+          <div>3. Поиск FTS5 и Reverse Search</div>
+          <div>9. Дерево технологий</div>
+          <div>4. База знаний и карточка объекта</div>
+          <div>10. Чертежи: генератор, превью, апгрейд</div>
+          <div>5. Recipe Explorer (граф цепочек)</div>
+          <div>11. Моды, профили и fka-exporter</div>
+          <div>6. Production Planner и логистика</div>
+          <div>12. ИИ-ассистент, снимки и команды</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <span>VERSION: 1.0.0 · FACTORIO 2.1.28</span>
+      <span>SQLITE + FTS5 · 100% OFFLINE READY</span>
+    </div>
+  </section>
+
+  <!-- SECTION 1 -->
+  <h2><span class="num">01</span>Быстрый запуск в один клик</h2>
+  <p>
+    Для работы приложения достаточно <strong>одного файла</strong> — <code>launch-fka.bat</code> в корневой папке проекта.
+    Он автоматически подготавливает окружение, проверяет базу данных, запускает локальный сервер и открывает отдельное окно приложения.
+  </p>
+
+  <pre>D:\...\factorio-mod\launch-fka.bat   (двойной клик мышью)</pre>
+
+  <h3>Что происходит при запуске</h3>
+  <ol>
+    <li>Перенаправляет временные файлы и кэш npm в <code>.build-cache\</code> внутри папки проекта (не заполняет системный диск <code>C:\</code>).</li>
+    <li>Проверяет наличие <strong>Node.js 22+</strong> (используется встроенный модуль <code>node:sqlite</code> с FTS5).</li>
+    <li>Если чего-то не хватает — автоматически выполняет <code>npm install</code>, извлечение данных Factorio, создание <code>data\fka.sqlite</code> и сборку интерфейса <code>dist\</code>.</li>
+    <li>Проверяет порт <code>47821</code> — если сервер уже запущен, не создаёт дубликат.</li>
+    <li>Запускает сервер в свёрнутом окне <strong>«FKA Server»</strong> и открывает окно приложения через Edge/Chrome (режим <code>--app</code>) или браузер по умолчанию по адресу <code>http://127.0.0.1:47821</code>.</li>
+  </ol>
+
+  <div class="callout">
+    <strong>Остановка и перезапуск:</strong> чтобы остановить приложение, закройте свёрнутое окно <strong>«FKA Server»</strong> на панели задач.
+    После обновлений кода перезапускайте сервер через <code>launch-fka.bat</code>, чтобы подхватились новые API-эндпоинты и миграции SQLite.
+  </div>
+
+  <!-- SECTION 2 -->
+  <h2><span class="num">02</span>Интерфейс и горячие клавиши</h2>
+  <p>
+    Интерфейс построен в стиле <em>Technical Minimalism</em> с тёмной темой, чёткой типографикой и нулевым визуальным шумом.
+    В верхней панели всегда доступны:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Элемент</th><th>Назначение</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Ctrl + K</code></td><td>Глобальная командная палитра — мгновенный поиск любого предмета, рецепта, технологии, здания или жидкости из любого раздела.</td></tr>
+      <tr><td><code>Esc</code></td><td>Закрывает командную палитру или боковую карточку объекта.</td></tr>
+      <tr><td><code>OFFLINE / ONLINE</code></td><td>Переключает сетевой режим. В <strong>OFFLINE</strong> все внешние запросы (Mod Portal, Ollama) заблокированы — работает только локальная база.</td></tr>
+      <tr><td><code>RU / EN</code></td><td>Мгновенное переключение языка интерфейса и локализованных названий объектов Factorio.</td></tr>
+      <tr><td><strong>Карточка профиля (внизу слева)</strong></td><td>Показывает активную сборку, версию Factorio, число предметов/рецептов и ведёт в раздел «Профили».</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 3 -->
+  <h2><span class="num">03</span>Поиск FTS5 и Reverse Search</h2>
+  <p>Раздел <strong>«Поиск»</strong> работает полностью оффлайн на базе полнотекстового индекса <strong>SQLite FTS5</strong> с поддержкой:</p>
+  <ul>
+    <li>поиска по названию (RU/EN), внутреннему ID (например <code>processing-unit</code>), описанию, ингредиентам и результатам рецептов;</li>
+    <li><strong>синонимов</strong> (например, <em>«зелёная схема»</em> → <code>electronic-circuit</code>, <em>«синяя схема»</em> → <code>processing-unit</code>, <em>«кислота»</em> → <code>sulfuric-acid</code>);</li>
+    <li><strong>устойчивости к опечаткам</strong> (алгоритм расстояния Левенштейна — например, <code>batery</code> найдёт <code>battery</code>);</li>
+    <li>быстрых фильтров: <code>Все</code>, <code>Предметы</code>, <code>Рецепты</code>, <code>Технологии</code>, <code>Здания</code>, <code>Жидкости</code>, <code>Моды</code>.</li>
+  </ul>
+  <h3>Reverse Search (обратный поиск)</h3>
+  <p>Переключитесь на вкладку <strong>Reverse Search</strong>, чтобы отвечать на структурные вопросы по связям базы:</p>
+  <ul>
+    <li><em>Что можно сделать из железа / меди?</em> (режим <code>uses_ingredient</code>)</li>
+    <li><em>Какие рецепты производят пластик?</em> (режим <code>produces_item</code>)</li>
+    <li><em>Какие здания работают на электричестве?</em> (режим <code>buildings_by_energy</code>)</li>
+    <li><em>Что можно производить без нефтепереработки?</em> (режим <code>without_oil</code>)</li>
+    <li><em>Какие объекты добавляет конкретный мод?</em> (режим <code>by_mod</code>)</li>
+    <li><em>Какие рецепты открывает технология?</em> (режим <code>unlocked_by_tech</code>)</li>
+  </ul>
+
+  <!-- SECTION 4 -->
+  <h2><span class="num">04</span>База знаний и карточка объекта</h2>
+  <p>
+    Пять разделов каталога (<strong>Предметы</strong>, <strong>Рецепты</strong>, <strong>Технологии</strong>, <strong>Здания</strong>, <strong>Жидкости</strong>)
+    поддерживают мгновенную фильтрацию по тексту и моду-источнику (<code>vanilla (base)</code>, <code>Krastorio2</code>, <code>FluidMustFlow</code> и др.).
+    Реальные PNG-иконки извлечены как из ванильной Factorio 2.1.28 (330 файлов), так и из архивов модов (322 файла).
+  </p>
+  <p>Клик по любой строке открывает боковую карточку <strong>DetailDrawer</strong> со всеми связями:</p>
+  <ul>
+    <li>свойства (стек, категория, время крафта, топливо, скорость здания, слоты модулей, температуры жидкости);</li>
+    <li>история перезаписей модами (если мод изменил ванильный рецепт);</li>
+    <li>перекрёстные ссылки на ингредиенты, результаты, производственные здания и открывающие технологии;</li>
+    <li>быстрые кнопки перехода: <strong>«Граф»</strong> (Recipe Explorer), <strong>«Расчёт»</strong> (Production Planner) и <strong>«Как выгоднее?»</strong> (Resource Optimizer).</li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 5 -->
+  <h2><span class="num">05</span>Recipe Explorer (граф зависимостей)</h2>
+  <p>Интерактивный SVG-граф строит полную производственную цепочку вокруг любого объекта:</p>
+  <div class="grid-2">
+    <div class="box">
+      <h4>Управление графом</h4>
+      <ul>
+        <li>Перетаскивание (pan) и масштабирование колесом мыши (zoom).</li>
+        <li>Переключение направления: <strong>Upstream</strong> (из чего делается) и <strong>Downstream</strong> (где используется).</li>
+        <li>Слайдер глубины от <code>1</code> до <code>6</code> уровней.</li>
+        <li>Подсветка объектов конкретного мода.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Надёжность и гибкость</h4>
+      <ul>
+        <li><strong>Защита от циклов</strong> (например, Коварекс или модовые циклы) — граф безопасно помечает цикл и не зависает.</li>
+        <li>Выбор <strong>альтернативных рецептов</strong> прямо под графом — схема перестраивается на лету.</li>
+        <li>Клик по узлу открывает карточку объекта.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <h2><span class="num">06</span>Production Planner, логистика и сохранённые планы</h2>
+  <p>Калькулятор рассчитывает полную цепочку для выбранного предмета и темпа (шт/мин) с учётом:</p>
+  <ul>
+    <li>бонусов скорости (<code>0–300%</code>) и продуктивности (<code>0–100%</code>, с корректным учётом катализаторов <code>ignored_by_productivity</code>);</li>
+    <li>выбора альтернативных рецептов и зданий на каждом шаге;</li>
+    <li>автоматического расчёта <strong>логистики</strong>: нужного количества жёлтых (15/с), красных (30/с), синих (45/с) или зелёных (60/с) лент, манипуляторов на машину и насосов для жидкостей;</li>
+    <li>побочных продуктов, общего энергопотребления и списка необходимых технологий;</li>
+    <li>сохранения вариантов для сравнения эффективности разных сборок.</li>
+  </ul>
+  <p>
+    Кнопка <strong>«Сохранить план»</strong> записывает расчёт в раздел <strong>«Сохранённые планы»</strong> — там доступен
+    интерактивный <strong>чеклист постройки</strong> (отмечайте готовые этапы галочками с прогресс-баром, состояние хранится в SQLite).
+    Кнопка <strong>«Запитать (X МВт)»</strong> сразу отправляет суммарную мощность плана в калькулятор энергосистемы.
+    Любой план экспортируется в <code>MD</code> (Markdown), <code>CSV</code> (для Excel) или <code>JSON</code>.
+  </p>
+
+  <!-- SECTION 7 -->
+  <h2><span class="num">07</span>Настройка ресурсов (Resource Optimizer)</h2>
+  <p>
+    Раздел <strong>«Настройка ресурсов»</strong> перебирает все комбинации <em>рецепт × совместимое здание × конфигурация модулей/маяков</em>
+    в активном профиле и рекомендует лучший вариант получения выбранного ресурса.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Приоритет</th><th>Что максимизируется</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Сбалансированный</strong></td><td>Комплексная оценка сырья, энергии, числа зданий и простоты.</td></tr>
+      <tr><td><strong>Минимум сырья</strong></td><td>Экономия руды/нефти (приоритет модулям продуктивности).</td></tr>
+      <tr><td><strong>Минимум энергии</strong></td><td>Модули эффективности (до лимита Factorio −80%), без лишних маяков.</td></tr>
+      <tr><td><strong>Минимум зданий</strong></td><td>Максимально компактная сборка (быстрые здания и скорость).</td></tr>
+      <tr><td><strong>Макс. скорость</strong></td><td>Максимальная производительность на машину (продуктивность + маяки скорости).</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Дополнительно можно задать ограничения: макс. уровень модулей (<code>Tier 0–3</code>), запретить/разрешить маяки, продуктивность,
+    нефтепереработку или оставить только ванильные рецепты. С карточки победителя в один клик открываются
+    <strong>Планировщик</strong> или <strong>Генератор чертежей</strong> с уже выбранной стратегией.
+  </p>
+
+  <!-- SECTION 8 -->
+  <h2><span class="num">08</span>Энергосистема, нефть и уран</h2>
+  <p>Раздел <strong>«Энергия и нефть»</strong> объединяет три точных балансировщика:</p>
+  <ul>
+    <li><strong>Энергия</strong> (под любую целевую мощность в МВт):
+      <ul>
+        <li><em>Пар:</em> бойлеры (1.8 МВт), паровые двигатели (900 кВт), насосы, вода и уголь/с.</li>
+        <li><em>Солнце + аккумуляторы:</em> точное соотношение Nauvis <strong>25 : 21</strong> (0.84), средняя/пиковая мощность, запас в МДж и площадь.</li>
+        <li><em>АЭС:</em> схема реакторов <code>2×N</code> с точным бонусом соседства (<code>1→40 МВт</code>, <code>2→160 МВт</code>, <code>4→480 МВт</code> и далее), теплообменники, турбины, насосы и расход топливных элементов.</li>
+      </ul>
+    </li>
+    <li><strong>Нефть:</strong> продвинутая переработка или сжижение угля с автоматическим расчётом химзаводов на крекинг <em>мазут → дизтопливо → попутный газ</em> под заданный спрос и бонус продуктивности.</li>
+    <li><strong>Уран:</strong> сравнение переработки урана <strong>с обогащением Коварекса</strong> и без него (расход руды, кислоты, центрифуги и избыток U-238).</li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 9 -->
+  <h2><span class="num">09</span>Дерево технологий и путь исследования</h2>
+  <p>
+    Раздел <strong>«Дерево технологий»</strong> группирует все исследования активного профиля по уровням глубины зависимостей.
+    Можно фильтровать по научным пакетам или нажать <strong>«Путь до сюда»</strong> на любой технологии (или выбрать пресет:
+    <code>rocket-silo</code>, <code>nuclear-power</code>, <code>kovarex-enrichment-process</code>), чтобы увидеть:
+  </p>
+  <ul>
+    <li>минимальный набор требуемых предшествующих технологий;</li>
+    <li>суммарное количество каждого научного пакета (колб);</li>
+    <li>общее время исследования (в пересчёте на 1 лабораторию).</li>
+  </ul>
+
+  <!-- SECTION 10 -->
+  <h2><span class="num">10</span>Чертежи: генератор, библиотека, превью и апгрейд</h2>
+  <p>Раздел <strong>«Чертежи»</strong> содержит 4 вкладки:</p>
+  <table>
+    <thead>
+      <tr><th>Вкладка</th><th>Возможности</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Генератор</strong></td>
+        <td>Создаёт настоящие импортируемые строки Factorio 2.1 (<code>0eN...</code>, zlib+base64) с проверкой отсутствия наложений тайлов в 3 стратегиях: <code>eco</code> (энергоэффективный, −80% энергии), <code>compact</code> (двойной ряд), <code>beaconed</code> (продуктивность + маяки скорости). Есть SVG-схема, сравнение всех 3 стратегий, BOM, экспорт <code>.txt</code> и кнопка <strong>«Проверить JSON»</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Цепочка</strong></td>
+        <td>Строит многоступенчатый чертёж сразу из нескольких связанных этапов (например, <code>медный кабель → электросхемы</code>) с пропорциональным числом машин, шинами и манипуляторами.</td>
+      </tr>
+      <tr>
+        <td><strong>Библиотека</strong></td>
+        <td><strong>333 проверенных чертежа</strong> оффлайн (19 книг + 314 распакованных схем с GitHub: балансировщики Raynquist 2.0, плавильни, наука, маячные сборки, нефть, АЭС, солнце, оборона, City Block, поезда, моллы). Нажмите <strong>«Превью»</strong>, чтобы открыть интерактивный <strong>Canvas-просмотрщик</strong> (зум, панорамирование, сетка, иконки, подсказка при наведении, навигация по схемам внутри книги).</td>
+      </tr>
+      <tr>
+        <td><strong>Свой / Апгрейд</strong></td>
+        <td>Вставьте любую строку <code>0eN...</code>, массово замените тиры лент / подземных / разделителей / автоматов / печей / манипуляторов и сохраните чертёж в свою оффлайн-библиотеку.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 11 -->
+  <h2><span class="num">11</span>Моды, профили, сравнение и <code>fka-exporter</code></h2>
+  <ul>
+    <li><strong>Mod Manager:</strong> автоматически обнаруживает установленную Factorio и папку <code>mods</code>, читает <code>mod-list.json</code> и <code>info.json</code>, проверяет недостающие зависимости, конфликты версий и несовместимости. В режиме <strong>ONLINE</strong> доступен поиск по официальному Mod Portal.</li>
+    <li><strong>Вспомогательный мод <code>fka-exporter_1.0.0</code>:</strong> прямо в Mod Manager можно нажать <strong>«Установить в Factorio»</strong>, затем в игре выполнить команду <code>/fka-export</code> — мод запишет итоговое состояние всех активных модов в <code>script-output/fka-export.json</code>. После этого нажмите <strong>«Импорт /fka-export»</strong> в приложении (перед импортом автоматически создаётся снимок БД).</li>
+    <li><strong>Mod Profiles:</strong> профили полностью изолированы. По умолчанию доступны <code>Vanilla Factorio 2.1.28</code> и <code>Installed Modpack (Krastorio 2)</code>. Можно создавать, клонировать и удалять профили без смешивания данных.</li>
+    <li><strong>Mod Comparison:</strong> наглядный структурный diff между любыми двумя профилями (новые/удалённые предметы, рецепты, технологии, здания и изменённые рецепты с разницей ингредиентов и времени).</li>
+  </ul>
+
+  <!-- SECTION 12 -->
+  <h2><span class="num">12</span>ИИ-ассистент, резервные копии и команды</h2>
+  <div class="grid-2">
+    <div class="box">
+      <h4>AI Assistant (опционально Ollama)</h4>
+      <p>
+        Отвечает на вопросы обычным языком (например, <em>«Как начать производство аккумуляторов?»</em>),
+        опираясь <strong>исключительно на факты из SQLite FTS5 и расчёты Planner</strong>.
+        Не придумывает рецепты и всегда прикладывает кликабельные ссылки на объекты базы.
+        Без запущенной Ollama работает детерминированный оффлайн-режим.
+      </p>
+    </div>
+    <div class="box">
+      <h4>Update Manager и снимки SQLite</h4>
+      <p>
+        В разделе <strong>«Настройки»</strong> отображается результат <code>PRAGMA integrity_check</code>,
+        размер и путь к базе. Можно создавать ручные снимки с контрольной суммой SHA-256 и в один клик
+        выполнять <strong>откат</strong> к любому предыдущему состоянию.
+      </p>
+    </div>
+  </div>
+
+  <h3>Полезные команды для терминала</h3>
+  <pre>launch-fka.bat            # Полный автоматический запуск всего приложения
+npm run extract           # Повторное извлечение данных Factorio 2.1 и модов
+node scripts/extract-mod-icons.mjs   # Извлечение PNG-иконок из ZIP-архивов модов
+node scripts/fetch-blueprints.mjs    # Обновление оффлайн-библиотеки чертежей с GitHub
+npm run seed              # Пересборка базы data/fka.sqlite из seed-файлов
+npm run build             # Проверка TypeScript и сборка UI в dist/
+npm run test:all          # Запуск всех 20 автоматических тестов (Vitest + Backend)</pre>
+
+  <div class="callout-info">
+    <strong>Безопасность и нативная сборка Tauri 2:</strong> сторонний Lua-код модов не исполняется, ZIP-архивы защищены от Zip Slip и бомб распаковки.
+    Исходный код нативного Rust/Tauri 2 бэкенда находится в <code>src-tauri/</code>; инструкция по сборке <code>.exe</code> / NSIS-установщика
+    после установки Visual Studio C++ Build Tools приведена в файле <code>BUILD_GUIDE.md</code>.
+  </div>
+
+</body>
+</html>

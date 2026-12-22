@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0c0f14;
+  --bg-surface: #12171f;
+  --bg-elevated: #171e28;
+  --bg-hover: #1e2734;
+  --border-subtle: #232c3a;
+  --border-strong: #324054;
+  --text-primary: #e6edf5;
+  --text-secondary: #8c9bb0;
+  --text-muted: #5c6b80;
+  --accent-amber: #e59a24;
+  --accent-amber-soft: rgba(229, 154, 36, 0.14);
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #34d399;
+  --accent-rose: #f87171;
+  --accent-violet: #a78bfa;
+  --font-ui: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-canvas-bg {
+  background-color: #0b0e13;
+  background-image:
+    linear-gradient(to right, rgba(35, 44, 58, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 44, 58, 0.45) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #283242;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4a62;
+}
