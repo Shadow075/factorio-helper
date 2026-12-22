@@ -81,6 +81,18 @@ export const api = {
     productivity_bonus: number;
   }) => apiFetch<PlannerResult>('/api/planner', { method: 'POST', body: JSON.stringify(payload) }),
 
+  autoFactory: (payload: {
+    profile_id: string;
+    target_item: string;
+    target_rate_per_min: number;
+    priority: 'balanced' | 'min_raw' | 'min_power' | 'min_buildings' | 'max_speed';
+    max_module_tier: number;
+    allow_beacons: boolean;
+    allow_productivity: boolean;
+    allow_oil: boolean;
+    vanilla_only: boolean;
+  }) => apiFetch<any>('/api/autofactory/build', { method: 'POST', body: JSON.stringify(payload) }),
+
   optimizeResource: (payload: {
     profile_id: string;
     target_resource: string;

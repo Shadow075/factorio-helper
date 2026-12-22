@@ -10,6 +10,7 @@ export type NavSection =
   | 'fluids'
   | 'explorer'
   | 'techtree'
+  | 'autofactory'
   | 'planner'
   | 'plans'
   | 'optimizer'

@@ -9,6 +9,7 @@ import { SearchPage } from './pages/SearchPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { RecipeExplorerPage } from './pages/RecipeExplorerPage';
 import { TechTreePage } from './pages/TechTreePage';
+import { AutoFactoryPage } from './pages/AutoFactoryPage';
 import { ProductionPlannerPage } from './pages/ProductionPlannerPage';
 import { SavedPlansPage } from './pages/SavedPlansPage';
 import { ResourceOptimizerPage } from './pages/ResourceOptimizerPage';
@@ -29,6 +30,7 @@ export function App() {
   const [drawerTarget, setDrawerTarget] = React.useState<{ type: EntityType; id: string } | null>(null);
   const [explorerRoot, setExplorerRoot] = React.useState('processing-unit');
   const [plannerItem, setPlannerItem] = React.useState('processing-unit');
+  const [autoItem, setAutoItem] = React.useState('electronic-circuit');
   const [optimizerItem, setOptimizerItem] = React.useState('solid-fuel');
   const [powerMwSeed, setPowerMwSeed] = React.useState<number>(100);
   const [bpSeed, setBpSeed] = React.useState<{ recipe: string; rate: number; strategy?: 'compact' | 'eco' | 'beaconed' }>({ recipe: 'electronic-circuit', rate: 120 });
@@ -146,6 +148,14 @@ export function App() {
           {section === 'techtree' && (
             <TechTreePage profileId={profileId} lang={lang} onOpenEntity={handleOpenEntity} />
           )}
+          {section === 'autofactory' && (
+            <AutoFactoryPage
+              profileId={profileId}
+              lang={lang}
+              initialItem={autoItem}
+              onOpenEntity={handleOpenEntity}
+            />
+          )}
           {section === 'planner' && (
             <ProductionPlannerPage
               profileId={profileId}
@@ -256,6 +266,11 @@ export function App() {
           setOptimizerItem(id);
           setDrawerTarget(null);
           setSection('optimizer');
+        }}
+        onOpenInAutoFactory={(id) => {
+          setAutoItem(id);
+          setDrawerTarget(null);
+          setSection('autofactory');
         }}
       />
     </Layout>

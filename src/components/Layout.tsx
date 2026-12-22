@@ -2,7 +2,7 @@ import React from 'react';
 import {
   LayoutDashboard, Search, Package, FlaskConical, Cpu, Factory, Droplets,
   GitBranch, Calculator, Puzzle, Layers, ArrowLeftRight, Sparkles, Settings,
-  Wifi, WifiOff, Command, Database, FileCode2, SlidersHorizontal, Network, Zap, ClipboardCheck,
+  Wifi, WifiOff, Command, Database, FileCode2, SlidersHorizontal, Network, Zap, ClipboardCheck, Workflow,
 } from 'lucide-react';
 import type { Lang, NavSection, Profile } from '../types/knowledge';
 import { NAV_LABELS } from '../i18n';
@@ -28,6 +28,7 @@ const NAV_GROUPS: Array<{ title: Record<Lang, string>; items: Array<{ id: NavSec
   {
     title: { ru: 'АНАЛИЗ', en: 'ANALYSIS' },
     items: [
+      { id: 'autofactory', icon: Workflow },
       { id: 'explorer', icon: GitBranch },
       { id: 'techtree', icon: Network },
       { id: 'planner', icon: Calculator },

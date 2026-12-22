@@ -18,6 +18,7 @@ import { solveOilBalance, solveUraniumBalance } from '../server/oil-balancer.mjs
 import { calculatePowerGrid } from '../server/power-calc.mjs';
 import { buildTechTree } from '../server/tech-tree.mjs';
 import { buildChainBlueprint, upgradeBlueprintTiers } from '../server/chain-blueprint.mjs';
+import { buildAutoFactory } from '../server/autofactory.mjs';
 
 const TEST_TMP_ROOT = path.resolve(import.meta.dirname, '..', '.build-cache', 'tmp');
 
@@ -397,4 +398,32 @@ test('16. Tech tree computes minimal research path and multi-stage chain bluepri
   const decoded = decodeBlueprintString(upgraded.blueprint_string);
   assert.ok(decoded.blueprint.entities.some((e) => e.name === 'express-transport-belt'));
   assert.ok(decoded.blueprint.entities.some((e) => e.name === 'assembling-machine-3'));
+});
+
+test('17. Auto-Factory builds globally optimized multi-stage chain and valid Factorio 2.1 Blueprint Book', (t) => {
+  const { db } = makeTempDb(t);
+
+  const af = buildAutoFactory(db, {
+    profile_id: 'vanilla-2-1',
+    target_item: 'electronic-circuit',
+    target_rate_per_min: 120,
+    priority: 'min_power',
+    max_module_tier: 2,
+    allow_beacons: true,
+    allow_productivity: true,
+    allow_oil: true,
+  });
+
+  assert.ok(af.steps.length >= 4, `Expected >=4 stages for electronic-circuit, got ${af.steps.length}`);
+  assert.ok(af.blueprint_count >= 4, 'Should bundle a blueprint for every stage');
+  assert.equal(af.steps[af.steps.length - 1].item_id, 'electronic-circuit', 'Final step must be target item');
+  assert.ok(af.raw_resources.some((r) => r.id === 'iron-ore'));
+  assert.ok(af.raw_resources.some((r) => r.id === 'copper-ore'));
+  assert.ok(af.total_power_mw > 0);
+  assert.ok(af.power_plan.solar.solar_panels > 0);
+  assert.ok(af.blueprint_book_string.startsWith('0eN'));
+
+  const decodedBook = decodeBlueprintString(af.blueprint_book_string);
+  assert.equal(decodedBook.blueprint_book.item, 'blueprint-book');
+  assert.equal(decodedBook.blueprint_book.blueprints.length, af.blueprint_count);
 });

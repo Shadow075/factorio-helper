@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, GitBranch, Calculator, ArrowRight, Cpu, Factory, AlertTriangle, SlidersHorizontal } from 'lucide-react';
+import { X, GitBranch, Calculator, ArrowRight, Cpu, Factory, AlertTriangle, SlidersHorizontal, Workflow } from 'lucide-react';
 import { api } from '../api/client';
 import type { EntityType, Lang } from '../types/knowledge';
 import { pickName } from '../i18n';
@@ -15,6 +15,7 @@ export function DetailDrawer({
   onOpenInExplorer,
   onOpenInPlanner,
   onOpenInOptimizer,
+  onOpenInAutoFactory,
 }: {
   target: { type: EntityType; id: string } | null;
   profileId: string;
@@ -24,6 +25,7 @@ export function DetailDrawer({
   onOpenInExplorer: (id: string) => void;
   onOpenInPlanner: (id: string) => void;
   onOpenInOptimizer?: (id: string) => void;
+  onOpenInAutoFactory?: (id: string) => void;
 }) {
   const [data, setData] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(false);
@@ -95,6 +97,12 @@ export function DetailDrawer({
                   <Button variant="secondary" size="sm" onClick={() => onOpenInOptimizer(target.id)}>
                     <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
                     {lang === 'ru' ? 'Как выгоднее?' : 'Optimize'}
+                  </Button>
+                )}
+                {onOpenInAutoFactory && (
+                  <Button variant="secondary" size="sm" onClick={() => onOpenInAutoFactory(target.id)}>
+                    <Workflow className="w-3.5 h-3.5 text-sky-400" />
+                    {lang === 'ru' ? 'Автозавод' : 'Auto-Build'}
                   </Button>
                 )}
               </div>

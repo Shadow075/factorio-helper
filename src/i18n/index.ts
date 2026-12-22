@@ -10,6 +10,7 @@ export const NAV_LABELS: Record<NavSection, Record<Lang, string>> = {
   fluids: { ru: 'Жидкости', en: 'Fluids' },
   explorer: { ru: 'Recipe Explorer', en: 'Recipe Explorer' },
   techtree: { ru: 'Дерево технологий', en: 'Tech Tree' },
+  autofactory: { ru: 'Автозавод', en: 'Auto-Factory' },
   planner: { ru: 'Планировщик', en: 'Production Planner' },
   plans: { ru: 'Сохранённые планы', en: 'Saved Plans' },
   optimizer: { ru: 'Настройка ресурсов', en: 'Resource Optimizer' },

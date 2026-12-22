@@ -18,6 +18,7 @@ import { solveOilBalance, solveUraniumBalance } from './oil-balancer.mjs';
 import { calculatePowerGrid } from './power-calc.mjs';
 import { buildTechTree } from './tech-tree.mjs';
 import { buildChainBlueprint, upgradeBlueprintTiers } from './chain-blueprint.mjs';
+import { buildAutoFactory } from './autofactory.mjs';
 import { seedDatabase } from './seed-cli.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -591,6 +592,12 @@ const server = http.createServer(async (req, res) => {
         const parsed = JSON.parse(fs.readFileSync(exportPath, 'utf8'));
         upsertDataset(db, profileId, parsed, 'fka-exporter:script-output');
         return sendJson(res, 200, { ok: true, path: exportPath });
+      }
+
+      // Full Auto-Factory Wizard (optimized chain + unified Blueprint Book)
+      if (pathname === '/api/autofactory/build' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        return sendJson(res, 200, buildAutoFactory(db, { ...body, profile_id: body.profile_id || profileId }));
       }
 
       // Multi-Criteria Resource Optimizer ("Настройка ресурсов")
