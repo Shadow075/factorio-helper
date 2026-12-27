@@ -152,8 +152,31 @@ export const api = {
   chainBlueprint: (payload: { profile_id: string; target_item: string; target_rate_per_min: number; max_stages: number }) =>
     apiFetch<any>('/api/blueprint/chain', { method: 'POST', body: JSON.stringify(payload) }),
 
-  upgradeBlueprint: (payload: { blueprint_string: string; belt_tier?: string; assembler_tier?: string; furnace_tier?: string; inserter_tier?: string }) =>
+  upgradeBlueprint: (payload: { profile_id?: string; blueprint_string: string; belt_tier?: string; assembler_tier?: string; furnace_tier?: string; inserter_tier?: string }) =>
     apiFetch<any>('/api/blueprint/upgrade', { method: 'POST', body: JSON.stringify(payload) }),
+
+  buildBlueprintBook: (payload: { title: string; description?: string; items: Array<{ title?: string; blueprint_string: string }> }) =>
+    apiFetch<{ blueprint_string: string; title: string; count: number }>('/api/blueprint/build-book', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  checkBlueprintCompatibility: (blueprint_string: string, profile_id?: string) =>
+    apiFetch<any>('/api/blueprint/compatibility', {
+      method: 'POST',
+      body: JSON.stringify({ blueprint_string, profile_id }),
+    }),
+
+  generateUpgradePlanner: (payload: {
+    belt_tier?: string;
+    assembler_tier?: string;
+    furnace_tier?: string;
+    inserter_tier?: string;
+    label?: string;
+  }) => apiFetch<{ blueprint_string: string; mapper_count: number; mappers: any[] }>('/api/blueprint/upgrade-planner', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
 
   techTree: (profileId: string, target = '', science = '') =>
     apiFetch<any>(`/api/tech-tree?profile_id=${encodeURIComponent(profileId)}&target=${encodeURIComponent(target)}&science=${encodeURIComponent(science)}`),

@@ -644,6 +644,29 @@ export function buildEfficiencyBlueprint(db, req) {
     placeEntity(belt.name, x, outputBeltMidY, 1, 1, 'belt-out', { direction: DIR.EAST });
   }
 
+  // 5. #3 Smart Fluid Pipe Bus Routing for fluid recipes (e.g. battery, processing-unit, lubricant)
+  const fluidIngredients = recipe.ingredients.filter((i) => i.type === 'fluid');
+  const fluidResults = recipe.results.filter((r) => r.type === 'fluid');
+  const fluidLines = [...fluidIngredients, ...fluidResults];
+  if (fluidLines.length > 0) {
+    const pipeBusY = -1;
+    for (let x = 0; x < totalWidth; x++) {
+      const isPort = (x % mw) === Math.floor(mw / 2);
+      if (isPort) {
+        placeEntity('pipe-to-ground', x, pipeBusY, 1, 1, 'fluid', { direction: DIR.SOUTH });
+      } else {
+        placeEntity('pipe', x, pipeBusY, 1, 1, 'fluid');
+      }
+    }
+    // Add second clean horizontal pipe line if recipe has multiple fluids (e.g. oil/sulfuric/water)
+    if (fluidLines.length > 1) {
+      const secondY = useDoubleRow ? inputBeltBotY + 1 : outputBeltMidY + 1;
+      for (let x = 0; x < totalWidth; x++) {
+        placeEntity('pipe', x, secondY, 1, 1, 'fluid');
+      }
+    }
+  }
+
   // Compute exact bounding box
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const pe of previewEntities) {

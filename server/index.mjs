@@ -18,6 +18,12 @@ import { solveOilBalance, solveUraniumBalance } from './oil-balancer.mjs';
 import { calculatePowerGrid } from './power-calc.mjs';
 import { buildTechTree } from './tech-tree.mjs';
 import { buildChainBlueprint, upgradeBlueprintTiers } from './chain-blueprint.mjs';
+import {
+  buildBlueprintBook,
+  checkBlueprintCompatibility,
+  compareTierUpgrade,
+  generateUpgradePlannerString,
+} from './blueprint-tools.mjs';
 import { buildAutoFactory } from './autofactory.mjs';
 import { seedDatabase } from './seed-cli.mjs';
 
@@ -440,10 +446,39 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, buildChainBlueprint(db, { ...body, profile_id: body.profile_id || profileId }));
       }
 
-      // #8 Custom Blueprint Tier Upgrader
+      // #8 Custom Blueprint Tier Upgrader (with #4 Before/After comparison)
       if (pathname === '/api/blueprint/upgrade' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        return sendJson(res, 200, upgradeBlueprintTiers(body.blueprint_string || '', body));
+        const upgraded = upgradeBlueprintTiers(body.blueprint_string || '', body);
+        let comparison = null;
+        try {
+          comparison = compareTierUpgrade(db, body.blueprint_string || '', upgraded.blueprint_string, body.profile_id || profileId);
+        } catch {
+          comparison = null;
+        }
+        return sendJson(res, 200, { ...upgraded, comparison });
+      }
+
+      // #2 Blueprint Book Builder
+      if (pathname === '/api/blueprint/build-book' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        return sendJson(res, 200, buildBlueprintBook(body));
+      }
+
+      // #5 Offline Profile Compatibility Checker
+      if (pathname === '/api/blueprint/compatibility' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        return sendJson(
+          res,
+          200,
+          checkBlueprintCompatibility(db, body.blueprint_string || '', body.profile_id || profileId)
+        );
+      }
+
+      // #6 Factorio Upgrade Planner Generator
+      if (pathname === '/api/blueprint/upgrade-planner' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        return sendJson(res, 200, generateUpgradePlannerString(body));
       }
 
       // #8 Save custom blueprint into offline SQLite library

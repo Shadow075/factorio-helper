@@ -1,13 +1,14 @@
 import React from 'react';
 import {
   FileCode2, Copy, Check, Download, ShieldCheck, Zap, Maximize2, Leaf, Flame, Box, AlertTriangle,
-  BookOpen, Search, FolderOpen, ArrowLeft, Eye, Layers, ArrowUpCircle, Trash2, Star,
+  BookOpen, Search, FolderOpen, ArrowLeft, Eye, Layers, ArrowUpCircle, Trash2, Star, Plus, Wrench,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { BlueprintResult, Lang } from '../types/knowledge';
 import { formatWatts } from '../i18n';
 import { BlueprintPreviewModal } from '../components/BlueprintPreviewModal';
 import { BlueprintCanvasViewer } from '../components/BlueprintCanvasViewer';
+import { BlueprintMiniThumb } from '../components/BlueprintMiniThumb';
 import { RecipePicker } from '../components/RecipePicker';
 import { Button, Card, SectionHeader, StatTile } from '../components/ui';
 
@@ -97,6 +98,11 @@ export function BlueprintGeneratorPage({
 }) {
   const [mode, setMode] = React.useState<'generator' | 'chain' | 'library' | 'custom'>('generator');
   const [customSeedStr, setCustomSeedStr] = React.useState<{ title: string; bp: string } | null>(null);
+  const [bookCart, setBookCart] = React.useState<Array<{ key: string; title: string; blueprint_string: string }>>([]);
+
+  const addToBook = (entry: { key: string; title: string; blueprint_string: string }) => {
+    setBookCart((prev) => (prev.some((x) => x.key === entry.key) ? prev : [...prev, entry]));
+  };
   const [recipeId, setRecipeId] = React.useState(initialRecipe || 'electronic-circuit');
   const [rate, setRate] = React.useState(initialRate || 120);
   const [strategy, setStrategy] = React.useState<'compact' | 'eco' | 'beaconed'>(initialStrategy || 'eco');
@@ -233,6 +239,10 @@ export function BlueprintGeneratorPage({
         <OfflineBlueprintLibrary
           lang={lang}
           profileId={profileId}
+          bookCart={bookCart}
+          onAddToBook={addToBook}
+          onRemoveFromBook={(key) => setBookCart((prev) => prev.filter((x) => x.key !== key))}
+          onClearBook={() => setBookCart([])}
           onSendToUpgrade={(title, bpStr) => {
             setCustomSeedStr({ title, bp: bpStr });
             setMode('custom');
@@ -388,7 +398,7 @@ export function BlueprintGeneratorPage({
                   {bp.has_fluids && (
                     <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-sky-500/35 bg-sky-500/10 text-[11.5px] text-sky-200">
                       <AlertTriangle className="w-3.5 h-3.5 text-sky-400" />
-                      Рецепт использует жидкости: после вставки подключите трубы к портам зданий.
+                      Трубы (pipe / pipe-to-ground) проложены автоматически вдоль линии — подключите вход жидкости.
                     </div>
                   )}
                 </div>
@@ -495,6 +505,14 @@ export function BlueprintGeneratorPage({
                       <Button
                         variant="secondary"
                         size="xs"
+                        onClick={() => addToBook({ key: `gen:${bp.recipe_id}:${bp.strategy}`, title: bp.blueprint_label, blueprint_string: bp.blueprint_string })}
+                      >
+                        <Plus className="w-3 h-3 text-emerald-400" />
+                        В книгу
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="xs"
                         onClick={() => {
                           setCustomSeedStr({ title: bp.blueprint_label, bp: bp.blueprint_string });
                           setMode('custom');
@@ -538,12 +556,22 @@ export function BlueprintGeneratorPage({
 function OfflineBlueprintLibrary({
   lang,
   profileId,
+  bookCart,
+  onAddToBook,
+  onRemoveFromBook,
+  onClearBook,
   onSendToUpgrade,
 }: {
   lang: Lang;
   profileId: string;
+  bookCart: Array<{ key: string; title: string; blueprint_string: string }>;
+  onAddToBook: (entry: { key: string; title: string; blueprint_string: string }) => void;
+  onRemoveFromBook: (key: string) => void;
+  onClearBook: () => void;
   onSendToUpgrade: (title: string, bpString: string) => void;
 }) {
+  const [bookTitle, setBookTitle] = React.useState('Моя книга чертежей');
+  const [bookMsg, setBookMsg] = React.useState('');
   const [items, setItems] = React.useState<any[]>([]);
   const [categories, setCategories] = React.useState<Array<{ category: string; count: number }>>([]);
   const [total, setTotal] = React.useState(0);
@@ -587,6 +615,37 @@ function OfflineBlueprintLibrary({
   }, [q, cat, parentBook, onlyBooks, onlyFavs]);
 
   const visibleItems = onlyFavs ? items.filter((i) => favs.has(i.id)) : items;
+
+  const addLibToBook = async (id: string, title: string) => {
+    const full = await api.blueprintLibraryItem(id);
+    onAddToBook({ key: `lib:${id}`, title, blueprint_string: full.blueprint_string });
+    setBookMsg(`Добавлено в книгу: «${title}»`);
+    setTimeout(() => setBookMsg(''), 1800);
+  };
+
+  const handleBuildBook = async (saveToDb: boolean) => {
+    setBookMsg('');
+    try {
+      const built = await api.buildBlueprintBook({
+        title: bookTitle.trim() || 'Моя книга чертежей',
+        items: bookCart.map((c) => ({ title: c.title, blueprint_string: c.blueprint_string })),
+      });
+      await navigator.clipboard.writeText(built.blueprint_string);
+      if (saveToDb) {
+        await api.saveCustomBlueprint({
+          title: built.title,
+          category: 'custom',
+          description: `Собранная книга (${built.count} чертежей)`,
+          blueprint_string: built.blueprint_string,
+        });
+        setBookMsg(`Книга «${built.title}» (${built.count} шт.) скопирована и сохранена в библиотеку!`);
+      } else {
+        setBookMsg(`Книга «${built.title}» (${built.count} шт.) скопирована в буфер обмена!`);
+      }
+    } catch (e: any) {
+      setBookMsg(`Ошибка: ${e.message}`);
+    }
+  };
 
   const copyBp = async (id: string) => {
     const full = await api.blueprintLibraryItem(id);
@@ -677,31 +736,72 @@ function OfflineBlueprintLibrary({
         </Card>
       )}
 
+      {/* #2 Blueprint Book Builder Bar */}
+      {bookCart.length > 0 && (
+        <Card className="p-3.5 border-emerald-500/40 bg-[#101a17] space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[12.5px] font-semibold text-emerald-300">
+              <BookOpen className="w-4 h-4" />
+              Конструктор книги ({bookCart.length})
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                value={bookTitle}
+                onChange={(e) => setBookTitle(e.target.value)}
+                className="h-7 px-2.5 rounded border border-[#2c443c] bg-[#0a100e] text-[12px] text-[#edf2f7] outline-none"
+                placeholder="Название книги..."
+              />
+              <Button variant="secondary" size="xs" onClick={() => handleBuildBook(false)}>
+                <Copy className="w-3 h-3" />
+                Копировать книгу
+              </Button>
+              <Button variant="primary" size="xs" onClick={() => handleBuildBook(true)}>
+                Сохранить книгу
+              </Button>
+              <Button variant="ghost" size="xs" onClick={onClearBook}>Очистить</Button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {bookCart.map((c) => (
+              <span key={c.key} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0c1411] border border-emerald-500/30 text-[11px] text-[#d8e8e2]">
+                {c.title.slice(0, 28)}
+                <button onClick={() => onRemoveFromBook(c.key)} className="text-[#7c948b] hover:text-rose-300 cursor-pointer">×</button>
+              </span>
+            ))}
+          </div>
+          {bookMsg && <div className="text-[11px] font-mono-tech text-emerald-300">{bookMsg}</div>}
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {visibleItems.map((bp) => {
           const isFav = favs.has(bp.id);
           return (
             <Card key={bp.id} className="p-4 flex flex-col gap-2.5 hover:border-[#344256] transition-colors">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {bp.is_book ? <BookOpen className="w-4 h-4 text-amber-400 shrink-0" /> : <FileCode2 className="w-4 h-4 text-sky-400 shrink-0" />}
-                    <span className="text-[13.5px] font-semibold text-[#edf2f7] truncate">{bp.title}</span>
+              <div className="flex items-start gap-3">
+                <BlueprintMiniThumb libraryId={bp.id} profileId={profileId} onClick={() => setPreviewId(bp.id)} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        {bp.is_book ? <BookOpen className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <FileCode2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />}
+                        <span className="text-[13px] font-semibold text-[#edf2f7] truncate">{bp.title}</span>
+                      </div>
+                      <div className="text-[10.5px] font-mono-tech text-[#6c7d94] mt-0.5 truncate">
+                        {CAT_LABELS[bp.category] || bp.category} · {bp.author} · v{bp.factorio_version} · {bp.entity_count} об.
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => toggleFav(bp.id)}
+                      className="p-1 rounded hover:bg-[#1e2734] text-[#6c7d94] cursor-pointer shrink-0"
+                      title={isFav ? 'Убрать из избранного' : 'В избранное'}
+                    >
+                      <Star className={`w-4 h-4 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
+                    </button>
                   </div>
-                  <div className="text-[11px] font-mono-tech text-[#6c7d94] mt-0.5">
-                    {CAT_LABELS[bp.category] || bp.category} · {bp.author} · v{bp.factorio_version} · {bp.entity_count} об.
-                  </div>
+                  {bp.description && <p className="text-[11.5px] text-[#9aa9be] line-clamp-2 mt-1">{bp.description}</p>}
                 </div>
-                <button
-                  onClick={() => toggleFav(bp.id)}
-                  className="p-1 rounded hover:bg-[#1e2734] text-[#6c7d94] cursor-pointer shrink-0"
-                  title={isFav ? 'Убрать из избранного' : 'В избранное'}
-                >
-                  <Star className={`w-4 h-4 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
-                </button>
               </div>
-
-              {bp.description && <p className="text-[12px] text-[#9aa9be] line-clamp-2">{bp.description}</p>}
 
               {bp.top_entities?.length > 0 && (
                 <div className="flex flex-wrap gap-1">
@@ -718,6 +818,10 @@ function OfflineBlueprintLibrary({
                   {bp.is_book ? `${bp.inner_count} схем внутри` : `${(bp.string_length / 1024).toFixed(1)} КБ`}
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
+                  <Button variant="secondary" size="xs" onClick={() => addLibToBook(bp.id, bp.title)}>
+                    <Plus className="w-3 h-3 text-emerald-400" />
+                    Книга
+                  </Button>
                   <Button variant="secondary" size="xs" onClick={() => setPreviewId(bp.id)}>
                     <Eye className="w-3 h-3 text-sky-400" />
                     Превью
@@ -851,6 +955,9 @@ function CustomBlueprintUpgraderPanel({
   const [furnaceTier, setFurnaceTier] = React.useState('');
   const [inserterTier, setInserterTier] = React.useState('');
   const [result, setResult] = React.useState('');
+  const [comparison, setComparison] = React.useState<any>(null);
+  const [compat, setCompat] = React.useState<any>(null);
+  const [plannerStr, setPlannerStr] = React.useState('');
   const [preview, setPreview] = React.useState<any>(null);
   const [msg, setMsg] = React.useState('');
   const [copied, setCopied] = React.useState(false);
@@ -860,14 +967,17 @@ function CustomBlueprintUpgraderPanel({
       setTitle(initialSeed.title);
       setBpString(initialSeed.bp);
       setResult('');
+      setComparison(null);
+      setPlannerStr('');
     }
   }, [initialSeed]);
 
-  // Live Canvas preview for whichever blueprint string is active
+  // Live Canvas preview + #5 Offline Profile Compatibility check
   const activeStr = (result || bpString).trim();
   React.useEffect(() => {
     if (!activeStr.startsWith('0eN')) {
       setPreview(null);
+      setCompat(null);
       return;
     }
     let cancelled = false;
@@ -876,6 +986,10 @@ function CustomBlueprintUpgraderPanel({
         .previewBlueprintString(activeStr, profileId, 0)
         .then((res) => { if (!cancelled) setPreview(res); })
         .catch(() => { if (!cancelled) setPreview(null); });
+      api
+        .checkBlueprintCompatibility(activeStr, profileId)
+        .then((res) => { if (!cancelled) setCompat(res); })
+        .catch(() => { if (!cancelled) setCompat(null); });
     }, 220);
     return () => {
       cancelled = true;
@@ -887,6 +1001,7 @@ function CustomBlueprintUpgraderPanel({
     setMsg('');
     try {
       const res = await api.upgradeBlueprint({
+        profile_id: profileId,
         blueprint_string: bpString,
         belt_tier: beltTier || undefined,
         assembler_tier: asmTier || undefined,
@@ -894,7 +1009,26 @@ function CustomBlueprintUpgraderPanel({
         inserter_tier: inserterTier || undefined,
       });
       setResult(res.blueprint_string);
-      setMsg(`Заменено объектов: ${res.replaced_count}. Превью обновлено ниже.`);
+      setComparison(res.comparison || null);
+      setMsg(`Заменено объектов: ${res.replaced_count}. Сравнение и превью обновлены ниже.`);
+    } catch (e: any) {
+      setMsg(`Ошибка: ${e.message}`);
+    }
+  };
+
+  const handleGenerateUpgradePlanner = async () => {
+    setMsg('');
+    try {
+      const res = await api.generateUpgradePlanner({
+        belt_tier: beltTier || undefined,
+        assembler_tier: asmTier || undefined,
+        furnace_tier: furnaceTier || undefined,
+        inserter_tier: inserterTier || undefined,
+        label: title ? `[FKA] Апгрейд: ${title}` : '[FKA] Планировщик улучшений',
+      });
+      setPlannerStr(res.blueprint_string);
+      await navigator.clipboard.writeText(res.blueprint_string);
+      setMsg(`Сгенерирован upgrade-planner (${res.mapper_count} правил) и скопирован в буфер обмена!`);
     } catch (e: any) {
       setMsg(`Ошибка: ${e.message}`);
     }
@@ -965,6 +1099,10 @@ function CustomBlueprintUpgraderPanel({
             <ArrowUpCircle className="w-3.5 h-3.5 text-amber-400" />
             Заменить тиры
           </Button>
+          <Button variant="secondary" size="sm" onClick={handleGenerateUpgradePlanner}>
+            <Wrench className="w-3.5 h-3.5 text-sky-400" />
+            Upgrade Planner
+          </Button>
           <Button variant="primary" size="sm" onClick={handleSave} disabled={!bpString.trim() && !result}>
             Сохранить в библиотеку
           </Button>
@@ -984,7 +1122,68 @@ function CustomBlueprintUpgraderPanel({
           )}
         </div>
         {msg && <div className="text-[12px] font-mono-tech text-emerald-300">{msg}</div>}
+        {plannerStr && (
+          <div className="space-y-1">
+            <div className="text-[10.5px] uppercase tracking-wider text-sky-300">
+              Строка Upgrade Planner для ботов Factorio (уже скопирована):
+            </div>
+            <textarea readOnly value={plannerStr} className="w-full min-h-[60px] p-2.5 rounded border border-sky-500/35 bg-[#0b0e13] font-mono-tech text-[11px] text-sky-300" />
+          </div>
+        )}
       </Card>
+
+      {/* #4 Before / After Tier Comparison */}
+      {comparison && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <StatTile
+            label="Мощность (До → После)"
+            value={`${formatWatts(comparison.before.total_watts)} → ${formatWatts(comparison.after.total_watts)}`}
+            hint={`${comparison.power_delta_pct >= 0 ? '+' : ''}${comparison.power_delta_pct}%`}
+            accent={comparison.power_delta_pct <= 0 ? 'emerald' : 'amber'}
+          />
+          <StatTile
+            label="Ср. скорость машин"
+            value={`${comparison.before.avg_machine_speed}× → ${comparison.after.avg_machine_speed}×`}
+            hint={`${comparison.speed_delta_pct >= 0 ? '+' : ''}${comparison.speed_delta_pct}%`}
+            accent="cyan"
+          />
+          <StatTile
+            label="Макс. пропускн. лент"
+            value={`${comparison.before.max_belt_rate_per_sec}/с → ${comparison.after.max_belt_rate_per_sec}/с`}
+            accent="violet"
+          />
+        </div>
+      )}
+
+      {/* #5 Offline Profile Compatibility */}
+      {compat && (
+        <Card className={`p-3.5 border ${compat.compatible ? 'border-emerald-500/35 bg-emerald-500/8' : 'border-amber-500/40 bg-amber-500/8'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <span className={`font-semibold ${compat.compatible ? 'text-emerald-300' : 'text-amber-200'}`}>
+              {compat.compatible
+                ? `Совместимость с профилем «${compat.profile_id}»: 100% (все объекты и рецепты найдены)`
+                : `Совместимость с профилем «${compat.profile_id}»: ${compat.compatibility_pct}%`}
+            </span>
+            <span className="font-mono-tech text-[11px] text-[#8c9bb0]">
+              Проверено: {compat.checked_entities} об., {compat.checked_recipes} рец.
+            </span>
+          </div>
+          {!compat.compatible && (
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-mono-tech">
+              {compat.missing_entities.map((m: any) => (
+                <span key={m.name} className="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-rose-200">
+                  нет объекта: {m.name}×{m.count}
+                </span>
+              ))}
+              {compat.missing_recipes.map((m: any) => (
+                <span key={m.name} className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-200">
+                  нет рецепта: {m.name}×{m.count}
+                </span>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
 
       {preview && (
         <Card className="p-4 space-y-2.5">

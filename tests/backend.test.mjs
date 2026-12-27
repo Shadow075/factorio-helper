@@ -11,7 +11,7 @@ import { calculateProduction } from '../server/planner.mjs';
 import { analyzeModDependencies, compareProfiles, lookupModPortal } from '../server/mods.mjs';
 import { seedDatabase } from '../server/seed-cli.mjs';
 import { askAssistant } from '../server/ai.mjs';
-import { buildEfficiencyBlueprint, decodeBlueprintString, encodeFactorioVersion, extractBlueprintPreview } from '../server/blueprint.mjs';
+import { buildEfficiencyBlueprint, decodeBlueprintString, encodeBlueprintString, encodeFactorioVersion, extractBlueprintPreview } from '../server/blueprint.mjs';
 import { optimizeResource } from '../server/optimizer.mjs';
 import { calculateStepLogistics } from '../server/logistics.mjs';
 import { solveOilBalance, solveUraniumBalance } from '../server/oil-balancer.mjs';
@@ -19,6 +19,7 @@ import { calculatePowerGrid } from '../server/power-calc.mjs';
 import { buildTechTree } from '../server/tech-tree.mjs';
 import { buildChainBlueprint, upgradeBlueprintTiers } from '../server/chain-blueprint.mjs';
 import { buildAutoFactory } from '../server/autofactory.mjs';
+import { buildBlueprintBook, generateUpgradePlannerString } from '../server/blueprint-tools.mjs';
 
 const TEST_TMP_ROOT = path.resolve(import.meta.dirname, '..', '.build-cache', 'tmp');
 
@@ -426,4 +427,47 @@ test('17. Auto-Factory builds globally optimized multi-stage chain and valid Fac
   const decodedBook = decodeBlueprintString(af.blueprint_book_string);
   assert.equal(decodedBook.blueprint_book.item, 'blueprint-book');
   assert.equal(decodedBook.blueprint_book.blueprints.length, af.blueprint_count);
+});
+
+test('18. Blueprint Book Builder and Upgrade Planner generate valid Factorio 2.1 strings', () => {
+  const planner = generateUpgradePlannerString({
+    belt_tier: 'express-transport-belt',
+    assembler_tier: 'assembling-machine-3',
+    inserter_tier: 'bulk-inserter',
+    label: 'Test Upgrade Planner',
+  });
+  assert.ok(planner.blueprint_string.startsWith('0eN'));
+  assert.ok(planner.mapper_count >= 5);
+  const decodedPlanner = decodeBlueprintString(planner.blueprint_string);
+  assert.equal(decodedPlanner.upgrade_planner.item, 'upgrade-planner');
+  assert.ok(decodedPlanner.upgrade_planner.settings.mappers.some((m) => m.to.name === 'express-transport-belt'));
+
+  const bp1 = encodeBlueprintString({
+    blueprint: {
+      item: 'blueprint',
+      label: 'BP One',
+      entities: [{ entity_number: 1, name: 'transport-belt', position: { x: 0.5, y: 0.5 } }],
+      version: encodeFactorioVersion('2.1.28'),
+    },
+  });
+  const bp2 = encodeBlueprintString({
+    blueprint: {
+      item: 'blueprint',
+      label: 'BP Two',
+      entities: [{ entity_number: 1, name: 'assembling-machine-2', position: { x: 1.5, y: 1.5 } }],
+      version: encodeFactorioVersion('2.1.28'),
+    },
+  });
+
+  const book = buildBlueprintBook({
+    title: 'My Custom Book',
+    items: [
+      { title: 'One', blueprint_string: bp1 },
+      { title: 'Two', blueprint_string: bp2 },
+    ],
+  });
+  assert.equal(book.count, 2);
+  const decodedBook = decodeBlueprintString(book.blueprint_string);
+  assert.equal(decodedBook.blueprint_book.item, 'blueprint-book');
+  assert.equal(decodedBook.blueprint_book.blueprints.length, 2);
 });
