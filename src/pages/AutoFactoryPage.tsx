@@ -1,12 +1,13 @@
 import React from 'react';
 import {
-  Workflow, Copy, Check, Download, Save, Zap, Leaf, Box, Flame, Scale, BookOpen, Cpu, AlertTriangle, Sun, Atom,
+  Workflow, Copy, Check, Download, Save, Zap, Leaf, Box, Flame, Scale, BookOpen, Cpu, AlertTriangle, Sun, Atom, Eye,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { EntityType, Lang } from '../types/knowledge';
 import { formatWatts } from '../i18n';
 import { exportJson, exportPlanMarkdown } from '../utils/export';
 import { EntityIcon } from '../components/EntityIcon';
+import { BlueprintCanvasViewer } from '../components/BlueprintCanvasViewer';
 import { Button, Card, ModBadge, SectionHeader, StatTile } from '../components/ui';
 
 const QUICK_TARGETS = [
@@ -52,6 +53,7 @@ export function AutoFactoryPage({
   const [error, setError] = React.useState('');
   const [copiedBook, setCopiedBook] = React.useState(false);
   const [copiedStep, setCopiedStep] = React.useState('');
+  const [expandedStep, setExpandedStep] = React.useState<string>('');
   const [msg, setMsg] = React.useState('');
 
   React.useEffect(() => {
@@ -330,57 +332,77 @@ export function AutoFactoryPage({
               Порядок постройки (от базы к конечному продукту)
             </div>
             {data.steps.map((s: any) => (
-              <Card key={s.item_id} className="p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-[260px] flex-1">
-                  <div className="w-7 h-7 rounded-md bg-[#18202c] border border-[#2c384a] flex items-center justify-center font-mono-tech text-[12px] font-bold text-[#e59a24] shrink-0">
-                    {s.order}
+              <Card key={s.item_id} className="p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-[260px] flex-1">
+                    <div className="w-7 h-7 rounded-md bg-[#18202c] border border-[#2c384a] flex items-center justify-center font-mono-tech text-[12px] font-bold text-[#e59a24] shrink-0">
+                      {s.order}
+                    </div>
+                    <EntityIcon icon={s.icon} type="item" size={34} alt={s.item_id} />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button
+                          onClick={() => onOpenEntity('item', s.item_id)}
+                          className="text-[13.5px] font-semibold text-[#edf2f7] hover:text-amber-300 cursor-pointer"
+                        >
+                          {s.name_ru}
+                        </button>
+                        <span className={`px-1.5 py-0.5 rounded border text-[9.5px] font-mono-tech ${phaseBadge(s.phase)}`}>
+                          {phaseLabel(s.phase)}
+                        </span>
+                        <ModBadge mod={s.source_mod} />
+                      </div>
+                      <div className="text-[11.5px] text-[#9aa9be] mt-0.5">
+                        <b>{s.machines_needed}× {s.building_name_ru}</b>
+                        {s.beacons_needed ? ` + ${s.beacons_needed} маяков` : ''} · {s.loadout_label_ru}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-[10.5px] font-mono-tech text-[#7c8ca3] mt-1">
+                        <span className="text-amber-300">{s.rate_per_min}/мин</span>
+                        <span className="text-sky-300">
+                          {s.logistics.recommended_belt_label ? `${s.logistics.recommended_belt_count}× ${s.logistics.recommended_belt_label}` : 'Трубы'}
+                        </span>
+                        <span>{s.logistics.inserters_per_machine} ман./маш.</span>
+                        <span>{formatWatts(s.power_watts)}</span>
+                        {s.blueprint_footprint && <span>блок {s.blueprint_footprint.width}×{s.blueprint_footprint.height}</span>}
+                      </div>
+                    </div>
                   </div>
-                  <EntityIcon icon={s.icon} type="item" size={34} alt={s.item_id} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <button
-                        onClick={() => onOpenEntity('item', s.item_id)}
-                        className="text-[13.5px] font-semibold text-[#edf2f7] hover:text-amber-300 cursor-pointer"
-                      >
-                        {s.name_ru}
-                      </button>
-                      <span className={`px-1.5 py-0.5 rounded border text-[9.5px] font-mono-tech ${phaseBadge(s.phase)}`}>
-                        {phaseLabel(s.phase)}
-                      </span>
-                      <ModBadge mod={s.source_mod} />
-                    </div>
-                    <div className="text-[11.5px] text-[#9aa9be] mt-0.5">
-                      <b>{s.machines_needed}× {s.building_name_ru}</b>
-                      {s.beacons_needed ? ` + ${s.beacons_needed} маяков` : ''} · {s.loadout_label_ru}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3 text-[10.5px] font-mono-tech text-[#7c8ca3] mt-1">
-                      <span className="text-amber-300">{s.rate_per_min}/мин</span>
-                      <span className="text-sky-300">
-                        {s.logistics.recommended_belt_label ? `${s.logistics.recommended_belt_count}× ${s.logistics.recommended_belt_label}` : 'Трубы'}
-                      </span>
-                      <span>{s.logistics.inserters_per_machine} ман./маш.</span>
-                      <span>{formatWatts(s.power_watts)}</span>
-                      {s.blueprint_footprint && <span>блок {s.blueprint_footprint.width}×{s.blueprint_footprint.height}</span>}
-                    </div>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {s.blueprint_string && (
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(s.blueprint_string);
-                        setCopiedStep(s.item_id);
-                        setTimeout(() => setCopiedStep(''), 1500);
-                      }}
-                    >
-                      {copiedStep === s.item_id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                      {copiedStep === s.item_id ? 'Ок' : 'Чертёж блока'}
-                    </Button>
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {s.preview_entities?.length > 0 && (
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => setExpandedStep((prev) => (prev === s.item_id ? '' : s.item_id))}
+                      >
+                        <Eye className="w-3 h-3 text-sky-400" />
+                        {expandedStep === s.item_id ? 'Скрыть' : 'Превью'}
+                      </Button>
+                    )}
+                    {s.blueprint_string && (
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(s.blueprint_string);
+                          setCopiedStep(s.item_id);
+                          setTimeout(() => setCopiedStep(''), 1500);
+                        }}
+                      >
+                        {copiedStep === s.item_id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        {copiedStep === s.item_id ? 'Ок' : 'Чертёж блока'}
+                      </Button>
+                    )}
+                  </div>
                 </div>
+                {expandedStep === s.item_id && s.blueprint_footprint && (
+                  <BlueprintCanvasViewer
+                    width={s.blueprint_footprint.width}
+                    height={s.blueprint_footprint.height}
+                    entities={s.preview_entities}
+                    className="h-[280px]"
+                  />
+                )}
               </Card>
             ))}
           </div>

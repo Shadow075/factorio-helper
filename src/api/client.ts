@@ -118,6 +118,12 @@ export const api = {
   decodeBlueprint: (blueprint_string: string) =>
     apiFetch<any>('/api/blueprint/decode', { method: 'POST', body: JSON.stringify({ blueprint_string }) }),
 
+  previewBlueprintString: (blueprint_string: string, profileId?: string, bookIndex = 0) =>
+    apiFetch<any>('/api/blueprint/preview', {
+      method: 'POST',
+      body: JSON.stringify({ blueprint_string, profile_id: profileId, book_index: bookIndex }),
+    }),
+
   blueprintLibrary: (params?: { q?: string; category?: string; only_books?: boolean; parent_book?: string }) => {
     const sp = new URLSearchParams();
     if (params?.q) sp.set('q', params.q);
